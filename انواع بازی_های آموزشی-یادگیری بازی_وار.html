@@ -1,0 +1,1113 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎭 بازی شش کلاه تفکر - پرونده تصمیم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap');
+        
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            transition: all 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .hat-card {
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            min-height: 120px;
+        }
+        
+        .hat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            transform: scale(0);
+            transition: transform 0.6s ease;
+        }
+        
+        .hat-card:hover::before {
+            transform: scale(1);
+        }
+        
+        .hat-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        .hat-card.active {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 24px 48px rgba(0,0,0,0.4);
+        }
+        
+        .white-hat { background: linear-gradient(135deg, #f5f5f5, #e0e0e0); color: #333; }
+        .red-hat { background: linear-gradient(135deg, #ff4757, #ff6b81); color: white; }
+        .black-hat { background: linear-gradient(135deg, #2d3436, #636e72); color: white; }
+        .yellow-hat { background: linear-gradient(135deg, #fdcb6e, #ffeaa7); color: #333; }
+        .green-hat { background: linear-gradient(135deg, #00b894, #55efc4); color: white; }
+        .blue-hat { background: linear-gradient(135deg, #0984e3, #74b9ff); color: white; }
+        
+        .chat-message {
+            animation: slideIn 0.3s ease-out;
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            max-width: 80%;
+        }
+        
+        .chat-message.bot {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            align-self: flex-start;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .chat-message.user {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            align-self: flex-end;
+            border-bottom-left-radius: 4px;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .glow-text {
+            text-shadow: 0 0 20px rgba(100, 126, 234, 0.5), 0 0 40px rgba(100, 126, 234, 0.3);
+        }
+        
+        .chart-container {
+            position: relative;
+            min-height: 250px;
+            max-height: 400px;
+            margin-bottom: 1rem;
+            width: 100%;
+        }
+        
+        .scenario-btn {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .scenario-btn:hover, .scenario-btn.active {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .progress-ring {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .chat-message {
+                max-width: 90%;
+            }
+            .hat-card {
+                min-height: 80px;
+                padding: 1rem;
+            }
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse-glow {
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(100, 126, 234, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(100, 126, 234, 0.6); }
+        }
+    </style>
+</head>
+<body class="text-white">
+    <div class="container mx-auto px-4 py-6 max-w-7xl">
+        <!-- Header -->
+        <header class="text-center mb-8 fade-in">
+            <div class="inline-block">
+                <h1 class="text-5xl md:text-7xl font-black glow-text mb-2">
+                    🕵️ پرونده تصمیم
+                </h1>
+                <p class="text-xl md:text-2xl text-purple-200 font-medium">
+                    معمای انتخاب درست 🎭
+                </p>
+                <div class="mt-4 flex items-center justify-center gap-4 text-sm text-gray-400">
+                    <span class="px-3 py-1 bg-purple-500/20 rounded-full">🎯 تفکر انتقادی</span>
+                    <span class="px-3 py-1 bg-green-500/20 rounded-full">👥 کار گروهی</span>
+                    <span class="px-3 py-1 bg-blue-500/20 rounded-full">🧠 شش کلاه تفکر</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Game Area -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Column: Scenario & Hats -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Scenario Selection -->
+                <div class="glass-card p-6">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                        <span>📋</span> پرونده امروز
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                        <button class="scenario-btn glass-card p-4 text-right active" data-scenario="0" onclick="selectScenario(0)">
+                            <div class="font-bold text-lg">🏫 مدرسه سبز</div>
+                            <p class="text-sm text-gray-400 mt-1">آیا مدرسه باید برنامه تفکیک زباله را اجرا کند؟</p>
+                        </button>
+                        <button class="scenario-btn glass-card p-4 text-right" data-scenario="1" onclick="selectScenario(1)">
+                            <div class="font-bold text-lg">📱 گوشی در کلاس</div>
+                            <p class="text-sm text-gray-400 mt-1">آیا استفاده از گوشی در مدرسه باید ممنوع شود؟</p>
+                        </button>
+                        <button class="scenario-btn glass-card p-4 text-right" data-scenario="2" onclick="selectScenario(2)">
+                            <div class="font-bold text-lg">🎪 جشن مدرسه</div>
+                            <p class="text-sm text-gray-400 mt-1">بهترین ایده برای جشن پایان سال چیست؟</p>
+                        </button>
+                        <button class="scenario-btn glass-card p-4 text-right" data-scenario="3" onclick="selectScenario(3)">
+                            <div class="font-bold text-lg">📚 کتابخانه دیجیتال</div>
+                            <p class="text-sm text-gray-400 mt-1">آیا مدرسه کتابخانه دیجیتال راه‌اندازی کند؟</p>
+                        </button>
+                    </div>
+                    <div id="scenarioDescription" class="p-4 bg-white/5 rounded-xl border border-purple-500/20">
+                        <p class="text-lg font-medium">🏫 مدرسه‌ی ما می‌خواهد برنامه‌ی تفکیک زباله راه بیندازد. اما بعضی می‌گویند هزینه دارد و بعضی می‌گویند ضروری است. شما باید تصمیم بگیرید!</p>
+                    </div>
+                </div>
+
+                <!-- Six Thinking Hats -->
+                <div class="glass-card p-6">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                        <span>🎨</span> کارت‌های تفکر
+                        <span class="text-sm text-gray-400 mr-auto">روی هر کارت کلیک کن تا فعال بشه</span>
+                    </h2>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <div class="hat-card white-hat text-center" data-hat="white" onclick="activateHat('white')">
+                            <div class="text-3xl mb-1">⬜</div>
+                            <div class="font-bold">کارت سفید</div>
+                            <div class="text-xs opacity-75 mt-1">اطلاعات و واقعیت‌ها</div>
+                        </div>
+                        <div class="hat-card red-hat text-center" data-hat="red" onclick="activateHat('red')">
+                            <div class="text-3xl mb-1">🟥</div>
+                            <div class="font-bold">کارت قرمز</div>
+                            <div class="text-xs opacity-75 mt-1">احساسات و برداشت‌ها</div>
+                        </div>
+                        <div class="hat-card black-hat text-center" data-hat="black" onclick="activateHat('black')">
+                            <div class="text-3xl mb-1">⬛</div>
+                            <div class="font-bold">کارت سیاه</div>
+                            <div class="text-xs opacity-75 mt-1">خطرها و ایرادها</div>
+                        </div>
+                        <div class="hat-card yellow-hat text-center" data-hat="yellow" onclick="activateHat('yellow')">
+                            <div class="text-3xl mb-1">🟨</div>
+                            <div class="font-bold">کارت زرد</div>
+                            <div class="text-xs opacity-75 mt-1">مزایا و فرصت‌ها</div>
+                        </div>
+                        <div class="hat-card green-hat text-center" data-hat="green" onclick="activateHat('green')">
+                            <div class="text-3xl mb-1">🟩</div>
+                            <div class="font-bold">کارت سبز</div>
+                            <div class="text-xs opacity-75 mt-1">خلاقیت و ایده‌های تازه</div>
+                        </div>
+                        <div class="hat-card blue-hat text-center" data-hat="blue" onclick="activateHat('blue')">
+                            <div class="text-3xl mb-1">🟦</div>
+                            <div class="font-bold">کارت آبی</div>
+                            <div class="text-xs opacity-75 mt-1">مدیریت و جمع‌بندی</div>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-3 bg-white/5 rounded-xl text-center">
+                        <p class="text-sm text-gray-400">👈 کارت فعال: <span id="activeHatDisplay" class="text-white font-bold">هیچکدام</span></p>
+                    </div>
+                </div>
+
+                <!-- Chat/Notebook Area -->
+                <div class="glass-card p-6">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                        <span>📝</span> دفترچه یادداشت کارآگاه
+                    </h2>
+                    <div id="chatMessages" class="flex flex-col gap-2 mb-4" style="min-height: 300px; max-height: 400px; overflow-y: auto; padding: 8px;">
+                        <div class="chat-message bot">
+                            <span class="text-sm opacity-75">🤖 دستیار</span>
+                            <p class="mt-1">سلام کارآگاه عزیز! 🕵️</p>
+                            <p>به پرونده تصمیم خوش اومدی. اول یک سناریو انتخاب کن، بعد با کلیک روی کارت‌های رنگی، نظرت رو درباره هر زاویه بنویس.</p>
+                            <p class="mt-2 text-xs opacity-50">💡 راهنما: می‌تونی هر بار یک کارت فعال کنی و نظرت رو بنویسی.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="messageInput" placeholder="نظرت رو درباره این کارت بنویس..." 
+                               class="flex-1 bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 transition-all"
+                               onkeypress="if(event.key === 'Enter') sendMessage()">
+                        <button onclick="sendMessage()" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 rounded-xl font-bold hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg hover:shadow-purple-500/25">
+                            ارسال 📤
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Stats & Progress -->
+            <div class="space-y-6">
+                <!-- Team Info -->
+                <div class="glass-card p-6">
+                    <h2 class="text-xl font-bold mb-3 flex items-center gap-2">
+                        <span>👥</span> تیم کارآگاهان
+                    </h2>
+                    <div class="space-y-2">
+                        <div>
+                            <label class="text-sm text-gray-400">نام گروه</label>
+                            <input type="text" id="teamName" placeholder="مثلاً: کارآگاهان سبز" 
+                                   class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-400">اعضا (با کاما جدا کنید)</label>
+                            <input type="text" id="teamMembers" placeholder="علی، مریم، حسین، سارا" 
+                                   class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-purple-500">
+                        </div>
+                        <button onclick="updateTeamInfo()" class="w-full mt-2 px-4 py-2 bg-green-600/30 border border-green-500/30 rounded-xl text-sm hover:bg-green-600/50 transition-all">
+                            ✅ ثبت اطلاعات گروه
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress & Stats -->
+                <div class="glass-card p-6">
+                    <h2 class="text-xl font-bold mb-3 flex items-center gap-2">
+                        <span>📊</span> پیشرفت پرونده
+                    </h2>
+                    
+                    <!-- Progress Bars -->
+                    <div class="space-y-3 mb-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>⬜ اطلاعات</span>
+                                <span id="whiteProgress">0%</span>
+                            </div>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div id="whiteBar" class="h-full bg-gray-200 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>🟥 احساسات</span>
+                                <span id="redProgress">0%</span>
+                            </div>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div id="redBar" class="h-full bg-red-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>⬛ خطرها</span>
+                                <span id="blackProgress">0%</span>
+                            </div>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div id="blackBar" class="h-full bg-gray-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>🟨 مزایا</span>
+                                <span id="yellowProgress">0%</span>
+                            </div>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div id="yellowBar" class="h-full bg-yellow-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>🟩 خلاقیت</span>
+                                <span id="greenProgress">0%</span>
+                            </div>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div id="greenBar" class="h-full bg-green-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>🟦 مدیریت</span>
+                                <span id="blueProgress">0%</span>
+                            </div>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div id="blueBar" class="h-full bg-blue-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Overall Progress -->
+                    <div class="p-4 bg-white/5 rounded-xl text-center">
+                        <div class="text-3xl font-black" id="overallProgress">0%</div>
+                        <div class="text-sm text-gray-400">پیشرفت کل پرونده</div>
+                    </div>
+                </div>
+
+                <!-- Decision Analysis Chart -->
+                <div class="glass-card p-6">
+                    <h2 class="text-xl font-bold mb-3 flex items-center gap-2">
+                        <span>📈</span> تحلیل تصمیم
+                    </h2>
+                    <div class="chart-container">
+                        <canvas id="decisionChart"></canvas>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mt-3">
+                        <div class="p-3 bg-green-500/10 rounded-xl text-center">
+                            <div class="text-2xl font-bold text-green-400" id="prosCount">0</div>
+                            <div class="text-xs text-gray-400">مزایا</div>
+                        </div>
+                        <div class="p-3 bg-red-500/10 rounded-xl text-center">
+                            <div class="text-2xl font-bold text-red-400" id="consCount">0</div>
+                            <div class="text-xs text-gray-400">معایب</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Final Decision -->
+                <div class="glass-card p-6 pulse-glow">
+                    <h2 class="text-xl font-bold mb-3 flex items-center gap-2">
+                        <span>🏆</span> تصمیم نهایی
+                    </h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-sm text-gray-400">تصمیم گروه:</label>
+                            <select id="finalDecision" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
+                                <option value="" class="bg-gray-800">— هنوز تصمیم نگرفته‌ایم —</option>
+                                <option value="yes" class="bg-gray-800">✅ بله، اجرا کنیم</option>
+                                <option value="no" class="bg-gray-800">❌ نه، اجرا نکنیم</option>
+                                <option value="maybe" class="bg-gray-800">🤔 با تغییراتی اجرا کنیم</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-400">مهمترین دلیل:</label>
+                            <textarea id="mainReason" rows="2" placeholder="چرا این تصمیم رو گرفتیم؟" 
+                                      class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-purple-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-400">آیا همه موافقند؟</label>
+                            <div class="flex gap-4 mt-1">
+                                <label class="flex items-center gap-2">
+                                    <input type="radio" name="consensus" value="yes" class="text-purple-500">
+                                    <span>✅ همه موافق</span>
+                                </label>
+                                <label class="flex items-center gap-2">
+                                    <input type="radio" name="consensus" value="partial" class="text-purple-500">
+                                    <span>🔄 اکثریت</span>
+                                </label>
+                                <label class="flex items-center gap-2">
+                                    <input type="radio" name="consensus" value="no" class="text-purple-500">
+                                    <span>❌ اختلاف نظر</span>
+                                </label>
+                            </div>
+                        </div>
+                        <button onclick="submitFinalDecision()" class="w-full px-6 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl font-bold text-black hover:from-yellow-600 hover:to-orange-600 transition-all shadow-lg">
+                            🏁 ثبت تصمیم نهایی
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-8 text-center text-sm text-gray-500">
+            <p>🎭 بازی آموزشی «پرونده تصمیم» - بر اساس روش شش کلاه تفکر ادوارد دوبونو</p>
+            <p class="mt-1">طراحی شده برای درس تفکر و سبک زندگی پایه هشتم</p>
+        </footer>
+    </div>
+
+    <script>
+        // ===== STATE MANAGEMENT =====
+        const state = {
+            currentScenario: 0,
+            activeHat: null,
+            teamInfo: { name: '', members: [] },
+            messages: [],
+            hatData: {
+                white: { count: 0, messages: [] },
+                red: { count: 0, messages: [] },
+                black: { count: 0, messages: [] },
+                yellow: { count: 0, messages: [] },
+                green: { count: 0, messages: [] },
+                blue: { count: 0, messages: [] }
+            },
+            finalDecision: null,
+            decisionChart: null
+        };
+
+        // ===== SCENARIOS DATA =====
+        const scenarios = [
+            {
+                title: '🏫 مدرسه سبز',
+                description: 'مدرسه‌ی ما می‌خواهد برنامه‌ی تفکیک زباله راه بیندازد. اما بعضی می‌گویند هزینه دارد و بعضی می‌گویند ضروری است. شما باید تصمیم بگیرید!',
+                facts: ['مدرسه روزانه ۵۰ کیلو زباله تولید می‌کند', '۷۰٪ زباله‌ها قابل بازیافت هستند', 'هزینه اولیه: ۵ میلیون تومان', 'صرفه‌جویی سالانه: ۲ میلیون تومان'],
+                challenge: 'هزینه اولیه بالاست اما در بلندمدت صرفه اقتصادی دارد.'
+            },
+            {
+                title: '📱 گوشی در کلاس',
+                description: 'برخی معلمان می‌خواهند استفاده از گوشی در مدرسه کاملاً ممنوع شود. اما دانش‌آموزان می‌گویند برای تحقیق و یادگیری نیاز دارند.',
+                facts: ['۸۰٪ دانش‌آموزان گوشی دارند', '۳۰٪ از گوشی برای یادگیری استفاده می‌کنند', '۵۰٪ معلمان موافق ممنوعیت هستند', 'در ۴۰٪ مدارس دنیا ممنوع است'],
+                challenge: 'بین آزادی آموزشی و نظم کلاس باید تعادل ایجاد کرد.'
+            },
+            {
+                title: '🎪 جشن مدرسه',
+                description: 'قرار است جشن پایان سال را برگزار کنیم. سه ایده داریم: کنسرت موسیقی، نمایش علمی، یا جشن خیریه برای کمک به نیازمندان.',
+                facts: ['بودجه: ۳ میلیون تومان', 'مخاطب: ۴۰۰ نفر', 'زمان: ۲ ساعت', 'نیاز به ۲۰ نفر داوطلب'],
+                challenge: 'هر ایده مزایا و معایب خودش را دارد. کدام را انتخاب کنیم؟'
+            },
+            {
+                title: '📚 کتابخانه دیجیتال',
+                description: 'مدیریت مدرسه پیشنهاد داده به جای خرید کتاب‌های جدید، یک کتابخانه دیجیتال راه‌اندازی کنیم. نظر شما چیست؟',
+                facts: ['هزینه راه‌اندازی: ۸ میلیون تومان', 'دسترسی ۲۴ ساعته', 'بیش از ۱۰۰۰ کتاب دیجیتال', 'نیاز به تبلت یا کامپیوتر دارد'],
+                challenge: 'دسترسی راحت‌تر است اما همه دانش‌آموزان ابزار دیجیتال ندارند.'
+            }
+        ];
+
+        // ===== INITIALIZATION =====
+        let decisionChartInstance = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                console.log('🎭 بازی پرونده تصمیم راه‌اندازی شد');
+                initDecisionChart();
+                loadSavedState();
+            } catch (error) {
+                console.error('خطا در راه‌اندازی:', error);
+            }
+        });
+
+        // ===== SCENARIO FUNCTIONS =====
+        function selectScenario(index) {
+            try {
+                // Validate index
+                if (typeof index !== 'number' || index < 0 || index >= scenarios.length) {
+                    console.error('شاخص سناریو نامعتبر:', index);
+                    return;
+                }
+
+                state.currentScenario = index;
+                
+                // Update UI
+                const buttons = document.querySelectorAll('.scenario-btn');
+                buttons.forEach((btn, i) => {
+                    if (btn) {
+                        btn.classList.toggle('active', i === index);
+                    }
+                });
+
+                const descriptionEl = document.getElementById('scenarioDescription');
+                if (descriptionEl) {
+                    const scenario = scenarios[index];
+                    if (scenario && scenario.description) {
+                        descriptionEl.innerHTML = `
+                            <p class="text-lg font-medium">${scenario.description}</p>
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                ${scenario.facts ? scenario.facts.map(f => `<span class="px-3 py-1 bg-purple-500/20 rounded-full text-sm">🔍 ${f}</span>`).join('') : ''}
+                            </div>
+                            <div class="mt-3 p-3 bg-yellow-500/10 rounded-xl border border-yellow-500/20">
+                                <span class="text-yellow-400">⚡ چالش:</span> ${scenario.challenge || ''}
+                            </div>
+                        `;
+                    }
+                }
+
+                // Reset hat data for new scenario
+                resetHatData();
+                addBotMessage(`سناریوی جدید: ${scenarios[index].title} 🎯`);
+                addBotMessage('حالا روی کارت‌های رنگی کلیک کن و نظرت رو درباره این موضوع از زوایای مختلف بنویس!');
+
+                console.log('سناریوی جدید انتخاب شد:', index);
+            } catch (error) {
+                console.error('خطا در انتخاب سناریو:', error);
+            }
+        }
+
+        // ===== HAT FUNCTIONS =====
+        function activateHat(hat) {
+            try {
+                // Validate hat name
+                const validHats = ['white', 'red', 'black', 'yellow', 'green', 'blue'];
+                if (!validHats.includes(hat)) {
+                    console.error('نام کارت نامعتبر:', hat);
+                    return;
+                }
+
+                // Toggle active hat
+                if (state.activeHat === hat) {
+                    state.activeHat = null;
+                } else {
+                    state.activeHat = hat;
+                }
+
+                // Update UI
+                const cards = document.querySelectorAll('.hat-card');
+                cards.forEach(card => {
+                    if (card) {
+                        card.classList.toggle('active', card.dataset.hat === state.activeHat);
+                    }
+                });
+
+                const display = document.getElementById('activeHatDisplay');
+                if (display) {
+                    const hatNames = {
+                        white: '⬜ کارت سفید - اطلاعات',
+                        red: '🟥 کارت قرمز - احساسات',
+                        black: '⬛ کارت سیاه - خطرها',
+                        yellow: '🟨 کارت زرد - مزایا',
+                        green: '🟩 کارت سبز - خلاقیت',
+                        blue: '🟦 کارت آبی - مدیریت'
+                    };
+                    display.textContent = state.activeHat ? (hatNames[state.activeHat] || 'نامشخص') : 'هیچکدام';
+                }
+
+                // Focus input
+                const input = document.getElementById('messageInput');
+                if (input) {
+                    input.focus();
+                    if (state.activeHat) {
+                        const prompts = {
+                            white: 'چه اطلاعاتی داری؟ چه واقعیت‌هایی می‌دونی؟',
+                            red: 'حس و حالت چیه؟ بدون دلیل، فقط احساساتت رو بگو.',
+                            black: 'چه خطرها و ایرادهایی می‌بینی؟ چه چیزی ممکنه اشتباه پیش بره؟',
+                            yellow: 'چه خوبی‌هایی داره؟ چه فرصت‌هایی ایجاد می‌کنه؟',
+                            green: 'چه ایده‌های خلاقانه‌ای داری؟ چه راه‌حل‌های جدیدی می‌تونه باشه؟',
+                            blue: 'از بالا به قضیه نگاه کن. چه جمع‌بندی می‌کنی؟ چه تصمیمی می‌گیری؟'
+                        };
+                        input.placeholder = prompts[state.activeHat] || 'نظرت رو بنویس...';
+                    } else {
+                        input.placeholder = 'اول یک کارت رو فعال کن...';
+                    }
+                }
+
+                console.log('کارت فعال شد:', state.activeHat);
+            } catch (error) {
+                console.error('خطا در فعال‌سازی کارت:', error);
+            }
+        }
+
+        // ===== MESSAGE FUNCTIONS =====
+        function sendMessage() {
+            try {
+                const input = document.getElementById('messageInput');
+                if (!input) return;
+
+                const text = input.value.trim();
+                if (!text) {
+                    addBotMessage('😅 لطفاً یه چیزی بنویس!');
+                    return;
+                }
+
+                if (!state.activeHat) {
+                    addBotMessage('🎯 اول باید یک کارت تفکر رو فعال کنی! روی کارت‌های رنگی بالا کلیک کن.');
+                    return;
+                }
+
+                // Add user message
+                addUserMessage(text, state.activeHat);
+
+                // Update hat data
+                if (state.hatData[state.activeHat]) {
+                    state.hatData[state.activeHat].count++;
+                    state.hatData[state.activeHat].messages.push(text);
+                }
+
+                // Update progress
+                updateProgress();
+
+                // Update chart
+                updateDecisionChart();
+
+                // Bot response based on hat
+                setTimeout(() => {
+                    const responses = {
+                        white: getWhiteHatResponse(text),
+                        red: getRedHatResponse(text),
+                        black: getBlackHatResponse(text),
+                        yellow: getYellowHatResponse(text),
+                        green: getGreenHatResponse(text),
+                        blue: getBlueHatResponse(text)
+                    };
+                    
+                    const response = responses[state.activeHat] || '👍 نظرت ثبت شد. به فکر کردن ادامه بده!';
+                    addBotMessage(response);
+                }, 500);
+
+                // Clear input
+                input.value = '';
+                input.focus();
+
+                console.log('پیام ارسال شد:', { hat: state.activeHat, text: text });
+            } catch (error) {
+                console.error('خطا در ارسال پیام:', error);
+                addBotMessage('😵 یه مشکلی پیش اومد. دوباره تلاش کن!');
+            }
+        }
+
+        function getWhiteHatResponse(text) {
+            const scenario = scenarios[state.currentScenario];
+            if (!scenario || !scenario.facts) {
+                return '📊 اطلاعاتت ثبت شد. سعی کن تا جایی که می‌تونی واقعیت‌ها و داده‌ها رو جمع‌آوری کنی!';
+            }
+            return '📊 عالیه! اطلاعاتت رو ثبت کردم. یادت باشه تو کارت سفید فقط به دنبال واقعیت‌ها و داده‌ها هستیم. ' + 
+                   (scenario.facts.length > 0 ? `💡 چند واقعیت مفید: ${scenario.facts.slice(0, 2).join('، ')}` : '');
+        }
+
+        function getRedHatResponse(text) {
+            return '❤️ احساساتت رو فهمیدم! تو کارت قرمز نیازی به دلیل و منطق نیست. هر چی دلت می‌گه، همون رو بنویس. احساسات همه اعضای گروه مهمه!';
+        }
+
+        function getBlackHatResponse(text) {
+            return '⚠️ خطرها و ایرادها رو خوب می‌بینی! این خیلی مهمه. اما یادت باشه بعداً با کارت زرد باید مزایا رو هم بررسی کنیم تا تصمیم متعادلی بگیریم.';
+        }
+
+        function getYellowHatResponse(text) {
+            return '🌟 نگاه مثبتت عالیه! دیدن فرصت‌ها و خوبی‌ها خیلی مهمه. حالا بیا ببینیم چطور می‌تونیم از این مزایا استفاده کنیم!';
+        }
+
+        function getGreenHatResponse(text) {
+            return '💡 ایده‌های خلاقانه‌ات فوق‌العاده‌ست! تو کارت سبز هیچ ایده‌ای عجیب نیست. هرچی به ذهنت می‌رسه رو بنویس، شاید بهترین راه‌حل همون باشه!';
+        }
+
+        function getBlueHatResponse(text) {
+            const totalMessages = Object.values(state.hatData).reduce((sum, h) => sum + h.count, 0);
+            return '🔵 جمع‌بندی خیلی مهمه! تو کارت آبی مثل یه کارآگاه ارشد، همه حرف‌ها رو کنار هم می‌ذاری و بهترین تصمیم رو می‌گیری. ' + 
+                   `تا حالا ${totalMessages} نظر از زوایای مختلف ثبت شده. حالا وقت جمع‌بندی و تصمیم‌گیریه!`;
+        }
+
+        function addUserMessage(text, hat) {
+            try {
+                const container = document.getElementById('chatMessages');
+                if (!container) return;
+
+                const hatLabels = {
+                    white: '⬜ سفید',
+                    red: '🟥 قرمز',
+                    black: '⬛ سیاه',
+                    yellow: '🟨 زرد',
+                    green: '🟩 سبز',
+                    blue: '🟦 آبی'
+                };
+
+                const div = document.createElement('div');
+                div.className = 'chat-message user';
+                div.innerHTML = `
+                    <div class="flex items-center gap-2 text-xs opacity-75">
+                        <span>🕵️ تو</span>
+                        <span class="px-2 py-0.5 bg-white/20 rounded-full">${hatLabels[hat] || '?'}</span>
+                    </div>
+                    <p class="mt-1">${escapeHtml(text)}</p>
+                `;
+                container.appendChild(div);
+                container.scrollTop = container.scrollHeight;
+
+                state.messages.push({ type: 'user', hat: hat, text: text });
+            } catch (error) {
+                console.error('خطا در افزودن پیام کاربر:', error);
+            }
+        }
+
+        function addBotMessage(text) {
+            try {
+                const container = document.getElementById('chatMessages');
+                if (!container) return;
+
+                const div = document.createElement('div');
+                div.className = 'chat-message bot';
+                div.innerHTML = `
+                    <span class="text-sm opacity-75">🤖 دستیار</span>
+                    <p class="mt-1">${escapeHtml(text)}</p>
+                `;
+                container.appendChild(div);
+                container.scrollTop = container.scrollHeight;
+
+                state.messages.push({ type: 'bot', text: text });
+            } catch (error) {
+                console.error('خطا در افزودن پیام ربات:', error);
+            }
+        }
+
+        // ===== PROGRESS FUNCTIONS =====
+        function updateProgress() {
+            try {
+                const hats = ['white', 'red', 'black', 'yellow', 'green', 'blue'];
+                let totalCount = 0;
+                let maxCount = 0;
+
+                hats.forEach(hat => {
+                    if (state.hatData[hat]) {
+                        const count = state.hatData[hat].count || 0;
+                        totalCount += count;
+                        const percentage = Math.min(count * 25, 100); // Each message = 25% progress, max 100%
+                        
+                        const bar = document.getElementById(`${hat}Bar`);
+                        const progress = document.getElementById(`${hat}Progress`);
+                        
+                        if (bar) bar.style.width = `${percentage}%`;
+                        if (progress) progress.textContent = `${percentage}%`;
+                        
+                        maxCount = Math.max(maxCount, count);
+                    }
+                });
+
+                // Overall progress (average of all hats)
+                const overall = Math.round((totalCount / (hats.length * 4)) * 100); // 4 messages per hat = 100%
+                const overallEl = document.getElementById('overallProgress');
+                if (overallEl) {
+                    overallEl.textContent = `${Math.min(overall, 100)}%`;
+                }
+
+                console.log('پیشرفت به‌روزرسانی شد:', { totalCount, overall });
+            } catch (error) {
+                console.error('خطا در به‌روزرسانی پیشرفت:', error);
+            }
+        }
+
+        // ===== CHART FUNCTIONS =====
+        function initDecisionChart() {
+            try {
+                const ctx = document.getElementById('decisionChart');
+                if (!ctx) {
+                    console.error('کانواس نمودار یافت نشد');
+                    return;
+                }
+
+                // Destroy existing chart if exists
+                if (decisionChartInstance) {
+                    decisionChartInstance.destroy();
+                }
+
+                decisionChartInstance = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['اطلاعات', 'احساسات', 'خطرها', 'مزایا', 'خلاقیت', 'مدیریت'],
+                        datasets: [{
+                            label: 'تعداد نظرات',
+                            data: [0, 0, 0, 0, 0, 0],
+                            backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                            borderColor: 'rgba(102, 126, 234, 1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: [
+                                '#e0e0e0', '#ff4757', '#2d3436', '#fdcb6e', '#00b894', '#0984e3'
+                            ],
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            r: {
+                                angleLines: {
+                                    color: 'rgba(255,255,255,0.1)'
+                                },
+                                grid: {
+                                    color: 'rgba(255,255,255,0.1)'
+                                },
+                                pointLabels: {
+                                    color: 'rgba(255,255,255,0.8)',
+                                    font: {
+                                        family: 'Vazirmatn',
+                                        size: 12
+                                    }
+                                },
+                                ticks: {
+                                    backdropColor: 'transparent',
+                                    color: 'rgba(255,255,255,0.5)',
+                                    font: {
+                                        family: 'Vazirmatn'
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                console.log('نمودار تصمیم راه‌اندازی شد');
+            } catch (error) {
+                console.error('خطا در راه‌اندازی نمودار:', error);
+            }
+        }
+
+        function updateDecisionChart() {
+            try {
+                if (!decisionChartInstance) {
+                    console.warn('نمودار تصمیم وجود ندارد');
+                    return;
+                }
+
+                const hats = ['white', 'red', 'black', 'yellow', 'green', 'blue'];
+                const data = hats.map(hat => state.hatData[hat] ? state.hatData[hat].count : 0);
+
+                decisionChartInstance.data.datasets[0].data = data;
+                decisionChartInstance.update();
+
+                // Update pros/cons counts
+                const prosEl = document.getElementById('prosCount');
+                const consEl = document.getElementById('consCount');
+                if (prosEl) prosEl.textContent = (state.hatData.yellow?.count || 0) + (state.hatData.green?.count || 0);
+                if (consEl) consEl.textContent = (state.hatData.black?.count || 0) + (state.hatData.red?.count || 0);
+
+                console.log('نمودار به‌روزرسانی شد:', data);
+            } catch (error) {
+                console.error('خطا در به‌روزرسانی نمودار:', error);
+            }
+        }
+
+        // ===== TEAM FUNCTIONS =====
+        function updateTeamInfo() {
+            try {
+                const nameInput = document.getElementById('teamName');
+                const membersInput = document.getElementById('teamMembers');
+
+                if (nameInput && membersInput) {
+                    state.teamInfo.name = nameInput.value.trim() || 'گروه ناشناس';
+                    state.teamInfo.members = membersInput.value.split('،').map(m => m.trim()).filter(m => m);
+                    
+                    addBotMessage(`✅ تیم «${state.teamInfo.name}» با ${state.teamInfo.members.length} عضو ثبت شد!`);
+                    addBotMessage(`👥 اعضا: ${state.teamInfo.members.join('، ') || 'هنوز عضوی ثبت نشده'}`);
+                    
+                    console.log('اطلاعات تیم به‌روزرسانی شد:', state.teamInfo);
+                }
+            } catch (error) {
+                console.error('خطا در به‌روزرسانی اطلاعات تیم:', error);
+            }
+        }
+
+        // ===== FINAL DECISION =====
+        function submitFinalDecision() {
+            try {
+                const decisionSelect = document.getElementById('finalDecision');
+                const reasonTextarea = document.getElementById('mainReason');
+                const consensusRadios = document.querySelectorAll('input[name="consensus"]');
+
+                if (!decisionSelect || !reasonTextarea) {
+                    addBotMessage('😵 خطا در ثبت تصمیم. دوباره تلاش کن!');
+                    return;
+                }
+
+                const decision = decisionSelect.value;
+                if (!decision) {
+                    addBotMessage('🎯 لطفاً اول تصمیم گروه رو انتخاب کن!');
+                    return;
+                }
+
+                const reason = reasonTextarea.value.trim() || 'دلیلی ذکر نشده';
+                
+                let consensus = 'نامشخص';
+                consensusRadios.forEach(radio => {
+                    if (radio.checked) consensus = radio.value;
+                });
+
+                state.finalDecision = { decision, reason, consensus };
+
+                // Show final summary
+                const decisionLabels = {
+                    'yes': '✅ بله، اجرا کنیم',
+                    'no': '❌ نه، اجرا نکنیم',
+                    'maybe': '🤔 با تغییراتی اجرا کنیم'
+                };
+
+                const consensusLabels = {
+                    'yes': 'همه موافقند',
+                    'partial': 'اکثریت موافقند',
+                    'no': 'اختلاف نظر وجود دارد'
+                };
+
+                addBotMessage('🎉 *** تصمیم نهایی ثبت شد! ***');
+                addBotMessage(`📋 تصمیم: ${decisionLabels[decision] || 'نامشخص'}`);
+                addBotMessage(`💡 مهمترین دلیل: ${reason}`);
+                addBotMessage(`👥 اجماع گروه: ${consensusLabels[consensus] || 'نامشخص'}`);
+
+                // Summary of all hats
+                let summary = '📊 خلاصه تحلیل گروه:\n';
+                const hatLabels = {
+                    white: '⬜ اطلاعات',
+                    red: '🟥 احساسات',
+                    black: '⬛ خطرها',
+                    yellow: '🟨 مزایا',
+                    green: '🟩 خلاقیت',
+                    blue: '🟦 مدیریت'
+                };
+                
+                Object.entries(state.hatData).forEach(([hat, data]) => {
+                    if (data && data.count > 0) {
+                        summary += `\n${hatLabels[hat] || hat}: ${data.count} نظر`;
+                    }
+                });
+                
+                addBotMessage(summary);
+                addBotMessage('🏆 آفرین کارآگاهان! پرونده با موفقیت بسته شد!');
+
+                console.log('تصمیم نهایی ثبت شد:', state.finalDecision);
+            } catch (error) {
+                console.error('خطا در ثبت تصمیم نهایی:', error);
+                addBotMessage('😵 خطا در ثبت. دوباره تلاش کن!');
+            }
+        }
+
+        // ===== HELPER FUNCTIONS =====
+        function resetHatData() {
+            state.hatData = {
+                white: { count: 0, messages: [] },
+                red: { count: 0, messages: [] },
+                black: { count: 0, messages: [] },
+                yellow: { count: 0, messages: [] },
+                green: { count: 0, messages: [] },
+                blue: { count: 0, messages: [] }
+            };
+            
+            // Reset progress bars
+            ['white', 'red', 'black', 'yellow', 'green', 'blue'].forEach(hat => {
+                const bar = document.getElementById(`${hat}Bar`);
+                const progress = document.getElementById(`${hat}Progress`);
+                if (bar) bar.style.width = '0%';
+                if (progress) progress.textContent = '0%';
+            });
+
+            // Reset overall progress
+            const overallEl = document.getElementById('overallProgress');
+            if (overallEl) overallEl.textContent = '0%';
+
+            // Update chart
+            updateDecisionChart();
+
+            console.log('داده‌های کارت‌ها ریست شد');
+        }
+
+        function loadSavedState() {
+            try {
+                // Try to load from localStorage
+                const saved = localStorage.getItem('sixHatsGameState');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && typeof parsed === 'object') {
+                        Object.assign(state, parsed);
+                        console.log('وضعیت قبلی بازی بارگذاری شد');
+                    }
+                }
+            } catch (error) {
+                console.warn('خطا در بارگذاری وضعیت:', error);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('sixHatsGameState', JSON.stringify(state));
+            } catch (error) {
+                console.warn('خطا در ذخیره وضعیت:', error);
+            }
+        }
+
+        function escapeHtml(text) {
+            if (typeof text !== 'string') return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ===== INITIAL SETUP =====
+        // Select first scenario by default
+        setTimeout(() => {
+            selectScenario(0);
+        }, 100);
+
+        // Save state periodically
+        setInterval(saveState, 30000);
+
+        // Window resize handler for chart
+        window.addEventListener('resize', function() {
+            try {
+                if (decisionChartInstance) {
+                    decisionChartInstance.resize();
+                }
+            } catch (error) {
+                console.error('خطا در تغییر اندازه نمودار:', error);
+            }
+        });
+
+        console.log('🎭 بازی پرونده تصمیم آماده است!');
+    </script>
+<script>window.parent.postMessage({ action: "ready" }, "*"); 
+ 
+window.console = new Proxy(console, {
+  get(target, prop) {
+    if (['log', 'warn', 'error'].includes(prop)) {
+      return new Proxy(target[prop], {
+        apply(fn, thisArg, args) {
+          fn.apply(thisArg, args);
+          window.parent.postMessage({ action: 'console', 
+            type: prop, 
+            args: args.map((arg) => {
+              try {
+                return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+              } catch (e) {
+                return arg;
+              }
+            }) 
+          }, '*');
+        }
+      });
+    }
+    return target[prop];
+  }
+});
+</script></body>
+</html>
